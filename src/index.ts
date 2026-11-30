@@ -240,6 +240,13 @@ export {
   DraftOutcome,
   SkippedRelation,
   PublishResult,
+  PushFirebaseConfig,
+  PushConfig,
+  PushStatus,
+  PushSubscription,
+  PushSubscribeResult,
+  PushUnsubscribeResult,
+  PushTestResult,
 } from './casework/casework-types';
 
 // AI warm-up policy — the self-hosted generation pods scale to zero, so any

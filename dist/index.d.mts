@@ -1833,6 +1833,49 @@ interface PublishResult {
     drafts: DraftOutcome[];
     skippedRelations: SkippedRelation[];
 }
+/** Browser-safe Firebase Web SDK configuration passed to `initializeApp`. */
+interface PushFirebaseConfig {
+    apiKey: string;
+    authDomain: string;
+    projectId: string;
+    messagingSenderId: string;
+    appId: string;
+}
+/** Public push capability and Firebase Web Push configuration returned by casework-api. */
+interface PushConfig {
+    enabled: boolean;
+    vapidKey?: string;
+    firebase?: PushFirebaseConfig;
+}
+interface PushStatus {
+    enabled: boolean;
+    subscribedDevices: number;
+}
+interface PushSubscription {
+    id: string;
+    deviceLabel: string;
+    lastSeenAt: string;
+    createdAt: string;
+    updatedAt: string;
+}
+interface PushSubscribeResult {
+    status: string;
+    subscription: PushSubscription;
+    subscribedDevices: number;
+}
+interface PushUnsubscribeResult {
+    status: string;
+    deleted: number;
+    subscribedDevices: number;
+}
+interface PushTestResult {
+    status: string;
+    devices: number;
+    sent: number;
+    pruned: number;
+    failed: number;
+    error?: string;
+}
 
 /**
  * Client for analyst-owned casework.
@@ -1888,6 +1931,16 @@ declare class CaseworkClient {
     }, options?: RequestOptions): Promise<AlertPage>;
     /** Advances the caller's read watermark to now. */
     markAlertsRead(options?: RequestOptions): Promise<void>;
+    /** Browser-safe Firebase Web Push config (public keys only; never secrets). */
+    getPushConfig(options?: RequestOptions): Promise<PushConfig>;
+    /** Reports whether server Web Push is enabled and how many devices this analyst has registered. */
+    getPushStatus(options?: RequestOptions): Promise<PushStatus>;
+    /** Registers or refreshes a browser FCM registration token for watchlist alert pushes. */
+    subscribePush(token: string, deviceLabel?: string, options?: RequestOptions): Promise<PushSubscribeResult>;
+    /** Removes a single device token, or all devices for the caller if omitted. */
+    unsubscribePush(token?: string, options?: RequestOptions): Promise<PushUnsubscribeResult>;
+    /** Dispatches a live test notification to all of the analyst's subscribed devices. */
+    sendTestPush(options?: RequestOptions): Promise<PushTestResult>;
     listSavedSearches(options?: RequestOptions): Promise<SavedSearch[]>;
     createSavedSearch(name: string, query: string, options?: RequestOptions): Promise<SavedSearch>;
     deleteSavedSearch(id: string, options?: RequestOptions): Promise<void>;
@@ -2006,4 +2059,4 @@ declare function detectIndicatorTypes(raw: string): IndicatorType[];
 /** Convenience wrapper returning only the single most likely type. */
 declare function detectIndicatorType(raw: string): IndicatorType | null;
 
-export { type AIModel, APIError, type APIResponse, type Acknowledgement, type AddMemberRequest, type AdvancedSearchBody, type AdvancedSearchResponse, type AggregationBucket, type AggregationResult, type Aggs, AiClient, type Alert, type AlertPage, type AnalyticsBucket, AnalyticsClient, type AnalyticsTimeBucket, type AssistantMessage, type Association, type AssociationMode, type AssociationRequest, type Attribution, AuthClient, AuthError, type BillingAddress, BillingClient, type Bool, type CanvasPanel, type CanvasPayload, type Case, type CaseEntity, type CaseInput, type CaseNote, type CaseSeverity, type CaseStatus, CaseworkClient, type ChatCompletionChoice, type ChatCompletionRequest, type ChatCompletionResponse, type ChatCompletionResult, type ChatMessage, type ChatRole, type ChatStreamDelta, type ClientConfig, type Comment, type CommentRequest, type Conversation, type ConversationInput, type ToolCall as ConversationToolCall, type CorpusOverview, type CountedPage, type CreateCustomerRequest, type CreateCustomerResponse, type CreateEmailResponse, type Customer, type CustomerMember, type CustomerMembersPage, type CustomerPortalSession, type CustomerRole, type CustomerTier, DEFAULT_WARMUP_BUDGET_SECONDS, DefaultEndpoint, DefaultMaxRetries, DefaultTimeout, type DraftEntity, type DraftInput, type DraftOutcome, type DraftRelation, type DraftState, type Email, type EmbeddingsRequest, type EmbeddingsResponse, type EndpointKind, type EntityAttributes, type EntityDefinition, type EntityDetails, type EntityHistoryRecord, type EntityLookupRequest, type EntityObject, type EntityRecord, type EntityResults, type ExtendedMetadata, type FeatureUsage, type Feed, type FeedList, type FeedListOptions, FeedsClient, type Geolocation, type IndicatorType, type IngestAck, type IngestAssociation, IngestClient, type IngestEntity, type KeyPair, type KeyPairRequest, type LimitDefinition, type LiveFeedHandlers, type LiveFeedOptions, type LiveFeedSubscription, type MatchKind, type Metadata, type ModelCapability, type ModelLimits, NO_BACKENDS_GRACE_SECONDS, NO_PARENT, type PageOptions, type PaginatedResponse, type PaginationParams, type PinEntityInput, type PublishResult, type QueryClause, type QuotaReport, RateLimitError, type RecentEntity, type RecentFeed, type RelationEdge, type RelationInput, type RelationNode, type RelationRecord, type RelationsResult, type RequestOptions, SDKError, type SavedSearch, type ScanRequest, type ScanResult, SearchClient, type ServiceLimits, type ServiceUsage, type SessionCreationRequest, type SessionCreationResponse, type SessionInfo, type SessionKind, type SessionSummary, type SessionVerificationRequest, type SignUpRequest, type SimpleSearchOptions, type SimpleSearchRequest, type SkippedRelation, type Source, type SpeechFormat, type SpeechRequest, type Subscription, type SystemMessage, type Terms, type ThreatEvent, type ThreatEventType, ThreatWindsClient, ThreatWindsError, type TierLimits, type TokenCountRequest, type TokenCountResponse, type ToolCall$1 as ToolCall, type ToolDefinition, type ToolFunctionDefinition, type ToolMessage, type TranscriptionRequest, type TranscriptionResponse, type TransferOwnershipRequest, type Turn, UNFILED, type UpgradeToProRequest, type UpgradeToProResponse, type Usage, type UsageReport, type UserLookupResponse, type UserMessage, type VerificationAttempt, type VerificationCodeRequest, type VerificationSession, type VerificationState, type VerificationStatus, type WarmupOptions, type WarmupProgress, type Watchlist, type WatchlistInput, type WatchlistItem, type WatchlistItemInput, detectIndicatorType, detectIndicatorTypes, retryStreamWarmup, warmupDecision, withWarmup };
+export { type AIModel, APIError, type APIResponse, type Acknowledgement, type AddMemberRequest, type AdvancedSearchBody, type AdvancedSearchResponse, type AggregationBucket, type AggregationResult, type Aggs, AiClient, type Alert, type AlertPage, type AnalyticsBucket, AnalyticsClient, type AnalyticsTimeBucket, type AssistantMessage, type Association, type AssociationMode, type AssociationRequest, type Attribution, AuthClient, AuthError, type BillingAddress, BillingClient, type Bool, type CanvasPanel, type CanvasPayload, type Case, type CaseEntity, type CaseInput, type CaseNote, type CaseSeverity, type CaseStatus, CaseworkClient, type ChatCompletionChoice, type ChatCompletionRequest, type ChatCompletionResponse, type ChatCompletionResult, type ChatMessage, type ChatRole, type ChatStreamDelta, type ClientConfig, type Comment, type CommentRequest, type Conversation, type ConversationInput, type ToolCall as ConversationToolCall, type CorpusOverview, type CountedPage, type CreateCustomerRequest, type CreateCustomerResponse, type CreateEmailResponse, type Customer, type CustomerMember, type CustomerMembersPage, type CustomerPortalSession, type CustomerRole, type CustomerTier, DEFAULT_WARMUP_BUDGET_SECONDS, DefaultEndpoint, DefaultMaxRetries, DefaultTimeout, type DraftEntity, type DraftInput, type DraftOutcome, type DraftRelation, type DraftState, type Email, type EmbeddingsRequest, type EmbeddingsResponse, type EndpointKind, type EntityAttributes, type EntityDefinition, type EntityDetails, type EntityHistoryRecord, type EntityLookupRequest, type EntityObject, type EntityRecord, type EntityResults, type ExtendedMetadata, type FeatureUsage, type Feed, type FeedList, type FeedListOptions, FeedsClient, type Geolocation, type IndicatorType, type IngestAck, type IngestAssociation, IngestClient, type IngestEntity, type KeyPair, type KeyPairRequest, type LimitDefinition, type LiveFeedHandlers, type LiveFeedOptions, type LiveFeedSubscription, type MatchKind, type Metadata, type ModelCapability, type ModelLimits, NO_BACKENDS_GRACE_SECONDS, NO_PARENT, type PageOptions, type PaginatedResponse, type PaginationParams, type PinEntityInput, type PublishResult, type PushConfig, type PushFirebaseConfig, type PushStatus, type PushSubscribeResult, type PushSubscription, type PushTestResult, type PushUnsubscribeResult, type QueryClause, type QuotaReport, RateLimitError, type RecentEntity, type RecentFeed, type RelationEdge, type RelationInput, type RelationNode, type RelationRecord, type RelationsResult, type RequestOptions, SDKError, type SavedSearch, type ScanRequest, type ScanResult, SearchClient, type ServiceLimits, type ServiceUsage, type SessionCreationRequest, type SessionCreationResponse, type SessionInfo, type SessionKind, type SessionSummary, type SessionVerificationRequest, type SignUpRequest, type SimpleSearchOptions, type SimpleSearchRequest, type SkippedRelation, type Source, type SpeechFormat, type SpeechRequest, type Subscription, type SystemMessage, type Terms, type ThreatEvent, type ThreatEventType, ThreatWindsClient, ThreatWindsError, type TierLimits, type TokenCountRequest, type TokenCountResponse, type ToolCall$1 as ToolCall, type ToolDefinition, type ToolFunctionDefinition, type ToolMessage, type TranscriptionRequest, type TranscriptionResponse, type TransferOwnershipRequest, type Turn, UNFILED, type UpgradeToProRequest, type UpgradeToProResponse, type Usage, type UsageReport, type UserLookupResponse, type UserMessage, type VerificationAttempt, type VerificationCodeRequest, type VerificationSession, type VerificationState, type VerificationStatus, type WarmupOptions, type WarmupProgress, type Watchlist, type WatchlistInput, type WatchlistItem, type WatchlistItemInput, detectIndicatorType, detectIndicatorTypes, retryStreamWarmup, warmupDecision, withWarmup };

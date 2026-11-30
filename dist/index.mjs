@@ -1768,6 +1768,31 @@ function toSavedSearch(raw) {
     createdAt: str(s, "created_at", "createdAt")
   };
 }
+function toPushSubscription(raw) {
+  const s = asRecord2(raw);
+  return {
+    id: str(s, "id"),
+    deviceLabel: str(s, "device_label", "deviceLabel"),
+    lastSeenAt: str(s, "last_seen_at", "lastSeenAt"),
+    createdAt: str(s, "created_at", "createdAt"),
+    updatedAt: str(s, "updated_at", "updatedAt")
+  };
+}
+function toPushFirebaseConfig(raw) {
+  const f = asRecord2(raw);
+  const apiKey = str(f, "apiKey", "api_key");
+  const projectId = str(f, "projectId", "project_id");
+  const messagingSenderId = str(f, "messagingSenderId", "messaging_sender_id");
+  const appId = str(f, "appId", "app_id");
+  if (!apiKey || !projectId || !messagingSenderId || !appId) return void 0;
+  return {
+    apiKey,
+    authDomain: str(f, "authDomain", "auth_domain") || `${projectId}.firebaseapp.com`,
+    projectId,
+    messagingSenderId,
+    appId
+  };
+}
 function toConversation(raw) {
   const c = asRecord2(raw);
   return {
@@ -2072,6 +2097,72 @@ var CaseworkClient = class {
   /** Advances the caller's read watermark to now. */
   async markAlertsRead(options = {}) {
     await this.client.request("POST", `${BASE5}/alerts/read`, options);
+  }
+  /** Browser-safe Firebase Web Push config (public keys only; never secrets). */
+  async getPushConfig(options = {}) {
+    const raw = asRecord2(await this.client.request("GET", `${BASE5}/push/config`, options));
+    const enabled = raw.enabled === true;
+    const vapidKey = str(raw, "vapid_key", "vapidKey") || void 0;
+    const firebase = enabled ? toPushFirebaseConfig(raw.firebase) : void 0;
+    return {
+      enabled: enabled && Boolean(vapidKey) && Boolean(firebase),
+      ...vapidKey ? { vapidKey } : {},
+      ...firebase ? { firebase } : {}
+    };
+  }
+  /** Reports whether server Web Push is enabled and how many devices this analyst has registered. */
+  async getPushStatus(options = {}) {
+    const raw = asRecord2(await this.client.request("GET", `${BASE5}/push/status`, options));
+    return {
+      enabled: raw.enabled === true,
+      subscribedDevices: num(raw, "subscribed_devices", "subscribedDevices")
+    };
+  }
+  /** Registers or refreshes a browser FCM registration token for watchlist alert pushes. */
+  async subscribePush(token, deviceLabel = "", options = {}) {
+    const raw = asRecord2(
+      await this.client.request("POST", `${BASE5}/push/subscribe`, {
+        ...options,
+        body: {
+          token,
+          device_label: deviceLabel
+        }
+      })
+    );
+    return {
+      status: str(raw, "status") || "ok",
+      subscription: toPushSubscription(raw.subscription),
+      subscribedDevices: num(raw, "subscribed_devices", "subscribedDevices")
+    };
+  }
+  /** Removes a single device token, or all devices for the caller if omitted. */
+  async unsubscribePush(token, options = {}) {
+    const queryParams = { ...options.queryParams };
+    if (token) queryParams.token = token;
+    const raw = asRecord2(
+      await this.client.request("DELETE", `${BASE5}/push/subscribe`, {
+        ...options,
+        queryParams
+      })
+    );
+    return {
+      status: str(raw, "status") || "ok",
+      deleted: num(raw, "deleted"),
+      subscribedDevices: num(raw, "subscribed_devices", "subscribedDevices")
+    };
+  }
+  /** Dispatches a live test notification to all of the analyst's subscribed devices. */
+  async sendTestPush(options = {}) {
+    const raw = asRecord2(await this.client.request("POST", `${BASE5}/push/test`, options));
+    const err = str(raw, "error") || void 0;
+    return {
+      status: str(raw, "status") || "ok",
+      devices: num(raw, "devices"),
+      sent: num(raw, "sent"),
+      pruned: num(raw, "pruned"),
+      failed: num(raw, "failed"),
+      ...err ? { error: err } : {}
+    };
   }
   async listSavedSearches(options = {}) {
     const raw = await this.client.request("GET", `${BASE5}/searches`, options);

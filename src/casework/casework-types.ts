@@ -331,3 +331,53 @@ export interface PublishResult {
   drafts: DraftOutcome[];
   skippedRelations: SkippedRelation[];
 }
+
+/** Browser-safe Firebase Web SDK configuration passed to `initializeApp`. */
+export interface PushFirebaseConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  messagingSenderId: string;
+  appId: string;
+}
+
+/** Public push capability and Firebase Web Push configuration returned by casework-api. */
+export interface PushConfig {
+  enabled: boolean;
+  vapidKey?: string;
+  firebase?: PushFirebaseConfig;
+}
+
+export interface PushStatus {
+  enabled: boolean;
+  subscribedDevices: number;
+}
+
+export interface PushSubscription {
+  id: string;
+  deviceLabel: string;
+  lastSeenAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PushSubscribeResult {
+  status: string;
+  subscription: PushSubscription;
+  subscribedDevices: number;
+}
+
+export interface PushUnsubscribeResult {
+  status: string;
+  deleted: number;
+  subscribedDevices: number;
+}
+
+export interface PushTestResult {
+  status: string;
+  devices: number;
+  sent: number;
+  pruned: number;
+  failed: number;
+  error?: string;
+}
