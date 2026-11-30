@@ -351,6 +351,7 @@ export interface PushConfig {
 export interface PushStatus {
   enabled: boolean;
   subscribedDevices: number;
+  devices: PushSubscription[];
 }
 
 export interface PushSubscription {

@@ -1850,6 +1850,7 @@ interface PushConfig {
 interface PushStatus {
     enabled: boolean;
     subscribedDevices: number;
+    devices: PushSubscription[];
 }
 interface PushSubscription {
     id: string;
@@ -1933,12 +1934,14 @@ declare class CaseworkClient {
     markAlertsRead(options?: RequestOptions): Promise<void>;
     /** Browser-safe Firebase Web Push config (public keys only; never secrets). */
     getPushConfig(options?: RequestOptions): Promise<PushConfig>;
-    /** Reports whether server Web Push is enabled and how many devices this analyst has registered. */
+    /** Reports whether server Web Push is enabled and lists this analyst's registered devices. */
     getPushStatus(options?: RequestOptions): Promise<PushStatus>;
     /** Registers or refreshes a browser FCM registration token for watchlist alert pushes. */
     subscribePush(token: string, deviceLabel?: string, options?: RequestOptions): Promise<PushSubscribeResult>;
     /** Removes a single device token, or all devices for the caller if omitted. */
     unsubscribePush(token?: string, options?: RequestOptions): Promise<PushUnsubscribeResult>;
+    /** Removes a single registered push device by its subscription ID. */
+    deletePushSubscription(id: string, options?: RequestOptions): Promise<PushUnsubscribeResult>;
     /** Dispatches a live test notification to all of the analyst's subscribed devices. */
     sendTestPush(options?: RequestOptions): Promise<PushTestResult>;
     listSavedSearches(options?: RequestOptions): Promise<SavedSearch[]>;

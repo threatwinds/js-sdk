@@ -644,12 +644,14 @@ export class CaseworkClient {
     };
   }
 
-  /** Reports whether server Web Push is enabled and how many devices this analyst has registered. */
+  /** Reports whether server Web Push is enabled and lists this analyst's registered devices. */
   async getPushStatus(options: RequestOptions = {}): Promise<PushStatus> {
     const raw = asRecord(await this.client.request('GET', `${BASE}/push/status`, options));
+    const devices = asArray(raw.devices).map(toPushSubscription);
     return {
       enabled: raw.enabled === true,
-      subscribedDevices: num(raw, 'subscribed_devices', 'subscribedDevices'),
+      subscribedDevices: num(raw, 'subscribed_devices', 'subscribedDevices') || devices.length,
+      devices,
     };
   }
 
@@ -687,6 +689,25 @@ export class CaseworkClient {
         ...options,
         queryParams,
       }),
+    );
+    return {
+      status: str(raw, 'status') || 'ok',
+      deleted: num(raw, 'deleted'),
+      subscribedDevices: num(raw, 'subscribed_devices', 'subscribedDevices'),
+    };
+  }
+
+  /** Removes a single registered push device by its subscription ID. */
+  async deletePushSubscription(
+    id: string,
+    options: RequestOptions = {},
+  ): Promise<PushUnsubscribeResult> {
+    const raw = asRecord(
+      await this.client.request(
+        'DELETE',
+        `${BASE}/push/subscriptions/${encodeURIComponent(id)}`,
+        options,
+      ),
     );
     return {
       status: str(raw, 'status') || 'ok',

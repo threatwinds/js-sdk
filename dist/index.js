@@ -2112,12 +2112,14 @@ var CaseworkClient = class {
       ...firebase ? { firebase } : {}
     };
   }
-  /** Reports whether server Web Push is enabled and how many devices this analyst has registered. */
+  /** Reports whether server Web Push is enabled and lists this analyst's registered devices. */
   async getPushStatus(options = {}) {
     const raw = asRecord2(await this.client.request("GET", `${BASE5}/push/status`, options));
+    const devices = asArray(raw.devices).map(toPushSubscription);
     return {
       enabled: raw.enabled === true,
-      subscribedDevices: num(raw, "subscribed_devices", "subscribedDevices")
+      subscribedDevices: num(raw, "subscribed_devices", "subscribedDevices") || devices.length,
+      devices
     };
   }
   /** Registers or refreshes a browser FCM registration token for watchlist alert pushes. */
@@ -2146,6 +2148,21 @@ var CaseworkClient = class {
         ...options,
         queryParams
       })
+    );
+    return {
+      status: str(raw, "status") || "ok",
+      deleted: num(raw, "deleted"),
+      subscribedDevices: num(raw, "subscribed_devices", "subscribedDevices")
+    };
+  }
+  /** Removes a single registered push device by its subscription ID. */
+  async deletePushSubscription(id, options = {}) {
+    const raw = asRecord2(
+      await this.client.request(
+        "DELETE",
+        `${BASE5}/push/subscriptions/${encodeURIComponent(id)}`,
+        options
+      )
     );
     return {
       status: str(raw, "status") || "ok",
