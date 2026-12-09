@@ -1,6 +1,7 @@
 import { ThreatWindsClient, RequestOptions } from '../core/client';
 import {
   Alert,
+  AlertMatchKind,
   AlertPage,
   CanvasPanel,
   CanvasPayload,
@@ -126,15 +127,11 @@ function toCase(raw: unknown): Case {
 
 function toItem(raw: unknown): WatchlistItem {
   const i = asRecord(raw);
-  const kind = str(i, 'kind');
   const maxRep = i.max_reputation ?? i.maxReputation;
   return {
     id: str(i, 'id'),
     watchlistId: str(i, 'watchlist_id', 'watchlistId'),
-    kind:
-      kind === 'entity' || kind === 'value' || kind === 'tag' || kind === 'type'
-        ? (kind as MatchKind)
-        : 'value',
+    kind: 'value',
     value: str(i, 'value'),
     maxReputation: typeof maxRep === 'number' ? maxRep : undefined,
     createdAt: str(i, 'created_at', 'createdAt'),
@@ -168,7 +165,7 @@ function toAlert(raw: unknown): Alert {
     reputation: num(a, 'reputation'),
     matchedKind:
       kind === 'entity' || kind === 'value' || kind === 'tag' || kind === 'type'
-        ? (kind as MatchKind)
+        ? (kind as AlertMatchKind)
         : 'value',
     matchedOn: str(a, 'matchedOn', 'matched_on'),
   };
@@ -579,7 +576,7 @@ export class CaseworkClient {
         {
           ...options,
           body: {
-            kind: input.kind,
+            kind: input.kind ?? 'value',
             value: input.value,
             max_reputation: input.maxReputation,
           },

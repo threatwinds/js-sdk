@@ -60,15 +60,18 @@ export interface PinEntityInput {
   note?: string;
 }
 
-/** How a watchlist rule is compared against incoming telemetry. */
-export type MatchKind = 'entity' | 'value' | 'tag' | 'type';
+/** How a watchlist rule is compared against incoming telemetry (exact indicator value only). */
+export type MatchKind = 'value';
+
+/** Historical alert records may carry retired rule kinds written before the value-only lock-down. */
+export type AlertMatchKind = MatchKind | 'entity' | 'tag' | 'type';
 
 export interface WatchlistItem {
   id: string;
   watchlistId: string;
   kind: MatchKind;
   value: string;
-  /** Only fire for entities at or below this reputation. Absent = any. */
+  /** Only fire for entities at or below this reputation. Defaults to -1 (malicious only). */
   maxReputation?: number;
   createdAt: string;
 }
@@ -90,7 +93,7 @@ export interface WatchlistInput {
 }
 
 export interface WatchlistItemInput {
-  kind: MatchKind;
+  kind?: MatchKind;
   value: string;
   maxReputation?: number;
 }
@@ -119,8 +122,8 @@ export interface Alert {
   entityType: string;
   entityValue: string;
   reputation: number;
-  /** Which rule kind fired: entity, value, tag or type. */
-  matchedKind: MatchKind;
+  /** Which rule kind fired (`value`, or a retired historical kind on older alerts). */
+  matchedKind: AlertMatchKind;
   /** The specific key that matched. */
   matchedOn: string;
 }

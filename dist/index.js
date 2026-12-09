@@ -1722,12 +1722,11 @@ function toCase(raw) {
 }
 function toItem(raw) {
   const i = asRecord2(raw);
-  const kind = str(i, "kind");
   const maxRep = i.max_reputation ?? i.maxReputation;
   return {
     id: str(i, "id"),
     watchlistId: str(i, "watchlist_id", "watchlistId"),
-    kind: kind === "entity" || kind === "value" || kind === "tag" || kind === "type" ? kind : "value",
+    kind: "value",
     value: str(i, "value"),
     maxReputation: typeof maxRep === "number" ? maxRep : void 0,
     createdAt: str(i, "created_at", "createdAt")
@@ -2059,7 +2058,7 @@ var CaseworkClient = class {
         {
           ...options,
           body: {
-            kind: input.kind,
+            kind: input.kind ?? "value",
             value: input.value,
             max_reputation: input.maxReputation
           }

@@ -220,6 +220,7 @@ export {
   WatchlistItemInput,
   SavedSearch,
   Alert,
+  AlertMatchKind,
   AlertPage,
   UNFILED,
   Conversation,
