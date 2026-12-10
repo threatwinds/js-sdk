@@ -64,6 +64,7 @@ export type {
   UpgradeToProRequest,
   UpgradeToProResponse,
   CustomerPortalSession,
+  StartCustomerPortalOptions,
 } from './billing/billing-types';
 
 // AI types

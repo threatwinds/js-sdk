@@ -7,6 +7,7 @@ import {
   Customer,
   CustomerMembersPage,
   CustomerPortalSession,
+  StartCustomerPortalOptions,
   CustomerTier,
   UpgradeToProRequest,
   UpgradeToProResponse,
@@ -92,8 +93,10 @@ export class BillingClient {
    * A short-lived Stripe billing portal link, where the customer manages
    * payment method, invoices and cancellation. Owner only.
    */
-  async startCustomerPortal(options: RequestOptions = {}): Promise<CustomerPortalSession> {
-    return this.client.request('GET', `${BASE}/stripe/customer`, options) as Promise<CustomerPortalSession>;
+  async startCustomerPortal(options: StartCustomerPortalOptions = {}): Promise<CustomerPortalSession> {
+    const { returnURL, ...reqOptions } = options;
+    const qs = returnURL ? `?returnURL=${encodeURIComponent(returnURL)}` : '';
+    return this.client.request('GET', `${BASE}/stripe/customer${qs}`, reqOptions) as Promise<CustomerPortalSession>;
   }
 
   /**

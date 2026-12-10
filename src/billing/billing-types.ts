@@ -8,6 +8,8 @@
  *   instances), where `currentUsage` is a live count rather than a rolling one.
  */
 
+import type { RequestOptions } from '../core/client'
+
 export interface Customer {
   id: string
   /** Payment-provider customer id (Stripe). */
@@ -105,6 +107,11 @@ export interface UpgradeToProResponse {
 
 export interface CustomerPortalSession {
   url: string
+}
+
+export interface StartCustomerPortalOptions extends RequestOptions {
+  /** Optional allowlisted URL Stripe returns the browser to on portal exit. */
+  returnURL?: string
 }
 
 export interface LimitDefinition {

@@ -1260,7 +1260,9 @@ var BillingClient = class {
    * payment method, invoices and cancellation. Owner only.
    */
   async startCustomerPortal(options = {}) {
-    return this.client.request("GET", `${BASE2}/stripe/customer`, options);
+    const { returnURL, ...reqOptions } = options;
+    const qs = returnURL ? `?returnURL=${encodeURIComponent(returnURL)}` : "";
+    return this.client.request("GET", `${BASE2}/stripe/customer${qs}`, reqOptions);
   }
   /**
    * Members of the caller's customer account.
